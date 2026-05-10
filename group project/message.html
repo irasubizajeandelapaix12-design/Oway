@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Message Box</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, Arial, sans-serif;
+            background: linear-gradient(180deg, #e5efff 0%, #f6f9fc 100%);
+            color: #1f2937;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        .chat-app {
+            max-width: 980px;
+            margin: 28px auto 0;
+            min-height: calc(100vh - 132px);
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+        }
+
+        .chat-header {
+            padding: 22px 24px;
+            border-bottom: 1px solid #e2e8f0;
+            background: #ffffff;
+        }
+
+        .chat-header h1 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .message-layout {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 0;
+        }
+
+        .message-list {
+            border-bottom: 1px solid #e2e8f0;
+            background: #f8fafc;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .message-list h2 {
+            margin: 0;
+            padding: 18px 18px 10px;
+            font-size: 0.95rem;
+            color: #475569;
+            grid-column: 1 / -1;
+        }
+
+        .received-message {
+            width: 100%;
+            padding: 14px 18px;
+            border: none;
+            border-bottom: 1px solid #e2e8f0;
+            background: transparent;
+            color: #1f2937;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .received-message:hover,
+        .received-message.active {
+            background: #e0edff;
+        }
+
+        .received-message strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .received-message span {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: #475569;
+            font-size: 0.9rem;
+        }
+
+        .received-message small {
+            display: block;
+            margin-top: 5px;
+            color: #64748b;
+        }
+
+        .conversation {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            background: #eef2f7;
+        }
+
+        .message {
+            max-width: 76%;
+            margin-bottom: 16px;
+            padding: 16px 18px;
+            border-radius: 22px;
+            position: relative;
+            word-wrap: break-word;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+        }
+
+        .message.user {
+            margin-left: auto;
+            background: #0084ff;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.system {
+            margin-right: auto;
+            background: #fff;
+            color: #333;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.file {
+            border: 1px dashed #3b82f6;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .file-preview {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .file-preview img,
+        .file-preview video {
+            max-width: 100%;
+            border-radius: 18px;
+            display: block;
+        }
+
+        .file-preview video {
+            max-height: 260px;
+        }
+
+        .file-preview a {
+            display: inline-block;
+            color: #1d4ed8;
+            text-decoration: none;
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .message small {
+            display: block;
+            margin-top: 6px;
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+
+        .chat-input {
+            padding: 18px 24px;
+            border-top: 1px solid #e2e8f0;
+            background: #ffffff;
+        }
+
+        .chat-input form {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .file-upload {
+            width: 46px;
+            height: 46px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-size: 20px;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .file-upload:hover {
+            background: #eff6ff;
+            transform: translateY(-1px);
+        }
+
+        .file-upload:active {
+            transform: translateY(0);
+        }
+
+        .file-input-hidden {
+            display: none;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 1px solid #cbd5e1;
+            border-radius: 999px;
+            font-size: 1rem;
+            outline: none;
+            background: #f8fafc;
+        }
+
+        .chat-input input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+        }
+
+        .chat-input button {
+            min-width: 110px;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 999px;
+            background: #0f172a;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.18s ease, background 0.2s ease;
+        }
+
+        .chat-input button:hover {
+            background: #111827;
+            transform: translateY(-1px);
+        }
+
+        .chat-input button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+        
+        /* nav bar */
+
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.96);
+            border-top: 1px solid #e2e8f0;
+            backdrop-filter: blur(8px);
+            z-index: 20;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .nav a {
+            text-decoration: none;
+            color: #334155;
+            font-size: 18px;
+            transition: color 0.2s ease, transform 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav a:hover {
+            color: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+    .nav{
+        display: flex;
+        justify-content: space-around;
+        padding: 10px 0;
+    }
+
+    .nav a{
+        text-decoration: none;
+        color: #333;
+        font-size: 18px;
+        transition: 0.3s;
+    }
+
+    .nav a:hover{
+        color: #e1306c;
+        transform: scale(1.2);
+    }
+
+
+        @media (max-width: 640px) {
+            body {
+                padding-bottom: 120px;
+            }
+
+            .chat-app {
+                margin: 16px 12px 0;
+                min-height: calc(100vh - 172px);
+                border-radius: 22px;
+            }
+
+            .message-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .message-list {
+                grid-template-columns: 1fr;
+                border-bottom: 1px solid #e2e8f0;
+            }
+
+            .chat-header,
+            .chat-input {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+
+            .chat-input button {
+                min-width: 88px;
+                padding: 12px 14px;
+            }
+
+            .nav {
+                gap: 6px;
+                padding: 10px 6px;
+            }
+
+            .nav a {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-app">
+        <header class="chat-header">
+            <h1>Messages</h1>
+        </header>
+
+        <aside class="message-list" aria-label="Received messages">
+            <h2>All messages</h2>
+            <button class="received-message active" type="button" data-sender="School Office" data-text="Please remember to submit your application documents." data-time="Just now">
+                <strong>School Office</strong>
+                <span>Please remember to submit your application documents.</span>
+                <small>Just now</small>
+            </button>
+            <button class="received-message" type="button" data-sender="Herve" data-text="I checked the school list. Let me know which one you like." data-time="8 minutes ago">
+                <strong>Herve</strong>
+                <span>I checked the school list. Let me know which one you like.</span>
+                <small>8 minutes ago</small>
+            </button>
+            <button class="received-message" type="button" data-sender="Support" data-text="Your profile was updated successfully." data-time="1 hour ago">
+                <strong>Support</strong>
+                <span>Your profile was updated successfully.</span>
+                <small>1 hour ago</small>
+            </button>
+        </aside>
+
+        <main class="chat-messages" id="chatMessages" aria-live="polite">
+            <div class="message system">
+                <strong>School Office</strong>
+                <span>Please remember to submit your application documents.</span>
+                <small>Just now</small>
+            </div>
+        </main>
+
+        <div class="chat-input">
+            <form id="messageForm">
+                <label for="fileInput" class="file-upload" title="Upload a file">📎</label>
+                <input type="file" id="fileInput" class="file-input-hidden" aria-label="Upload file">
+                <input type="text" id="messageInput" placeholder="Type a message..." autocomplete="off" aria-label="Message input">
+                <button type="submit" id="sendButton">Send</button>
+            </form>
+        </div>
+    </div>
+
+    <section class="nav-bar">
+     <div class="nav">
+         <a href="Herve.html">🏠<i>Home</i></a>
+         <a href="search.html">🍳<i>Search</i></a>
+         <a href="message.html">💬 <i>Messeges</i></a>
+         <a href="notifications.html">🔔<i>Notification</i></a>
+         <a href="schools.html">🎓<i>Schools</i></a>
+     </div>
+</section>
+
+    <script>
+        const messageForm = document.getElementById('messageForm');
+        const messageInput = document.getElementById('messageInput');
+        const fileInput = document.getElementById('fileInput');
+        const chatMessages = document.getElementById('chatMessages');
+        const sendButton = document.getElementById('sendButton');
+        const receivedMessages = document.querySelectorAll('.received-message');
+        sendButton.disabled = true;
+
+        function createMessageBubble(text, type) {
+            const message = document.createElement('div');
+            message.className = `message ${type}`;
+            const messageText = document.createElement('span');
+            messageText.textContent = text;
+            const timestamp = document.createElement('small');
+            const now = new Date();
+            timestamp.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            message.appendChild(messageText);
+            message.appendChild(timestamp);
+            return message;
+        }
+
+        function showReceivedMessage(button) {
+            receivedMessages.forEach(message => message.classList.remove('active'));
+            button.classList.add('active');
+            chatMessages.innerHTML = '';
+
+            const receivedBubble = document.createElement('div');
+            receivedBubble.className = 'message system';
+
+            const sender = document.createElement('strong');
+            sender.textContent = button.dataset.sender;
+
+            const text = document.createElement('span');
+            text.textContent = button.dataset.text;
+
+            const timestamp = document.createElement('small');
+            timestamp.textContent = button.dataset.time;
+
+            receivedBubble.appendChild(sender);
+            receivedBubble.appendChild(text);
+            receivedBubble.appendChild(timestamp);
+            chatMessages.appendChild(receivedBubble);
+            messageInput.focus();
+        }
+
+        function createFileMessageBubble(file, type) {
+            const message = document.createElement('div');
+            message.className = `message ${type} file`;
+
+            const title = document.createElement('strong');
+            title.textContent = file.name;
+            message.appendChild(title);
+
+            const preview = document.createElement('div');
+            preview.className = 'file-preview';
+
+            if (file.type.startsWith('image/')) {
+                const img = document.createElement('img');
+                img.src = URL.createObjectURL(file);
+                img.alt = file.name;
+                img.onload = () => URL.revokeObjectURL(img.src);
+                preview.appendChild(img);
+            } else if (file.type.startsWith('video/')) {
+                const video = document.createElement('video');
+                video.controls = true;
+                video.playsInline = true;
+                const videoUrl = URL.createObjectURL(file);
+                video.src = videoUrl;
+                video.preload = 'metadata';
+                video.onended = () => URL.revokeObjectURL(videoUrl);
+                preview.appendChild(video);
+            } else {
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(file);
+                link.download = file.name;
+                link.textContent = `Download ${file.name}`;
+                link.target = '_blank';
+                preview.appendChild(link);
+            }
+
+            message.appendChild(preview);
+            const timestamp = document.createElement('small');
+            const now = new Date();
+            timestamp.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            message.appendChild(timestamp);
+            return message;
+        }
+
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function handleSubmit(event) {
+            event.preventDefault();
+            const selectedFile = fileInput.files[0];
+            const text = messageInput.value.trim();
+
+            if (!text && !selectedFile) return;
+
+            if (selectedFile) {
+                const fileBubble = createFileMessageBubble(selectedFile, 'user');
+                chatMessages.appendChild(fileBubble);
+                fileInput.value = '';
+            }
+
+            if (text) {
+                const userBubble = createMessageBubble(text, 'user');
+                chatMessages.appendChild(userBubble);
+                messageInput.value = '';
+            }
+
+            sendButton.disabled = true;
+            scrollToBottom();
+
+            setTimeout(() => {
+                const replyText = selectedFile
+                    ? `Received your file: ${selectedFile.name}`
+                    : `You said: ${text}`;
+                const replyBubble = createMessageBubble(replyText, 'system');
+                chatMessages.appendChild(replyBubble);
+                scrollToBottom();
+                sendButton.disabled = false;
+            }, 400);
+        }
+
+        function updateSendState() {
+            sendButton.disabled = messageInput.value.trim() === '' && fileInput.files.length === 0;
+        }
+
+        messageInput.addEventListener('input', updateSendState);
+        fileInput.addEventListener('change', updateSendState);
+        receivedMessages.forEach(button => {
+            button.addEventListener('click', () => showReceivedMessage(button));
+        });
+
+        messageForm.addEventListener('submit', handleSubmit);
+        messageInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                messageForm.requestSubmit();
+            }
+        });
+
+        messageInput.focus();
+    </script>
+</body>
+</html>

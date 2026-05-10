@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RSO Website</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background-color:rgb(204,202,202);
+}
+
+
+header{
+background-color:rgb(236,233,228);
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:10px 40px;
+z-index: 0;
+position: sticky;
+top: 0;
+}
+
+nav a{
+margin:0 15px;
+text-decoration:none;
+color:black;
+font-weight:bold;
+}
+
+button{
+cursor:pointer;
+}
+
+.btn1{
+width:80px;
+height:40px;
+background-color:rgb(61,240,44);
+border-radius:10px;
+border:none;
+}
+.btn1 a {
+    text-decoration: none;
+}
+
+.btn2{
+width:80px;
+height:40px;
+border-radius:10px;
+background-color:rgb(227,231,235);
+border:none;
+}
+
+.btn2 a {
+    text-decoration: none;
+}
+
+button:hover{
+opacity:0.8;
+}
+
+
+
+.slideshow{
+position:relative;
+width:100%;
+height:500px;
+overflow:hidden;
+}
+
+.slides{
+width:100%;
+height:500px;
+display:none;
+object-fit:cover;
+}
+
+.slides:hover{
+transform:scale(1.05);
+transition:0.5s;
+}
+
+.caption{
+position:absolute;
+bottom:30px;
+left:50%;
+transform:translateX(-50%);
+color:white;
+font-size:30px;
+background:rgba(0,0,0,0.5);
+padding:10px;
+border-radius:5px;
+}
+
+
+.About{
+background:white;
+padding:20px;
+}
+
+.about-container{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:20px;
+}
+
+.about-us{
+border:1px solid gray;
+padding:20px;
+width:250px;
+border-radius:10px;
+background-color:rgb(167,164,160);
+}
+
+.about-us:hover{
+box-shadow:0 0 20px black;
+}
+
+
+#Services{
+padding:20px;
+background:#eee;
+text-align:center;
+}
+
+
+#Contact{
+background:white;
+padding:30px;
+text-align:center;
+}
+
+input,textarea{
+width:300px;
+padding:10px;
+margin:10px;
+border-radius:5px;
+border:1px solid gray;
+}
+
+
+footer{
+background:black;
+color:white;
+text-align:center;
+padding:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<h2>RSO</h2>
+
+<nav>
+<a href="#Home">Home</a>
+<a href="#About">About</a>
+<a href="#Services">Services</a>
+<a href="#Contact">Contact</a>
+
+</nav>
+
+<div>
+<button class="btn1">
+    <a href="RSO.html">Student login</a>
+</button>
+<button class="btn2">
+    <a href="schl sign up.html">School login</a>
+    <a href=""></a>
+</button>
+</div>
+
+</header>
+
+<section id="Home">
+
+<div class="slideshow">
+
+<img class="slides" src="Img/download (1).jpg" alt="slide1">
+<img class="slides" src="Img/download (2).jpg" alt="slide2">
+<img class="slides" src="Img/download (3).jpg" alt="slide3">
+
+<div class="caption">Welcome to RSO</div>
+
+</div>
+
+</section>
+
+<section class="About" id="About">
+
+<h1>About Us</h1>
+
+<div class="about-container">
+
+<div class="about-us">
+<h3>Introduction</h3>
+<p>RSO is an organization that focuses on innovation and community development.</p>
+</div>
+
+<div class="about-us">
+<h3>Our Mission</h3>
+<p>Our mission is to empower people through technology and collaboration.</p>
+</div>
+
+<div class="about-us">
+<h3>Our Team</h3>
+<p>We are a group of passionate developers and designers.</p>
+</div>
+
+<div class="about-us">
+<h3>Contact Information</h3>
+<p>Email: info@rso.com</p>
+</div>
+
+<div class="about-us">
+<h3>Our Values</h3>
+<p>Integrity, Innovation, Teamwork and Excellence.</p>
+</div>
+
+</div>
+
+</section>
+
+<section id="Services">
+
+<h1>Our Services</h1>
+<p>We provide web development, training, and digital solutions.</p>
+
+</section>
+
+<section id="Contact">
+
+<h1>Contact Us</h1>
+
+<input type="text" placeholder="Your Name"><br>
+<input type="email" placeholder="Your Email"><br>
+<textarea placeholder="Your Message"></textarea><br>
+
+<button class="btn1">Send</button>
+
+</section>
+
+<footer>
+
+<p>© 2026 RSO Website. All Rights Reserved.</p>
+
+</footer>
+
+<script>
+
+let slideIndex = 0;
+showSlides();
+
+function showSlides(){
+
+let slides=document.getElementsByClassName("slides");
+
+for(let i=0;i<slides.length;i++){
+slides[i].style.display="none";
+}
+
+slideIndex++;
+
+if(slideIndex>slides.length){
+slideIndex=1;
+}
+
+slides[slideIndex-1].style.display="block";
+
+setTimeout(showSlides,3000);
+
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram Style with Search</title>
+
+<style>  
+
+    body{
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background-color: #fafafa;
+    }
+
+    
+    .top-bar{
+        position: fixed;
+        top: 0;
+        width: 100%;
+        background-color: white;
+        border-bottom: 1px solid #ddd;
+        padding: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 1000;
+        box-sizing: border-box;
+    }
+
+    .top-bar .search-container {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+    }
+
+    .top-bar input{
+        width: 90%;
+        max-width: 400px;
+        padding: 8px 12px;
+        border-radius: 20px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+        outline: none;
+    }
+
+    .top-bar input:focus{
+        border-color: #e1306c;
+        box-shadow: 0 0 5px rgba(225, 48, 108, 0.5);
+    }
+
+    .profile-container {
+        position: relative;
+        margin-left: 12px;
+    }
+
+    .profile-btn {
+        width: 42px;
+        height: 42px;
+        border: none;
+        border-radius: 50%;
+        background: #e1306c;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 16px;
+        overflow: hidden;
+    }
+
+    .profile-btn:hover {
+        background: #c4245a;
+    }
+
+    .profile-dropdown {
+        position: fixed;
+        top: 62px;
+        right: 18px;
+        width: 260px;
+        background: white;
+        border: 1px solid #dddfe2;
+        border-radius: 12px;
+        box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+        display: none;
+        z-index: 2100;
+        overflow: hidden;
+    }
+
+    .profile-dropdown.show {
+        display: block;
+    }
+
+    .profile-info {
+        padding: 16px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .profile-avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: #1877f2;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-weight: bold;
+        overflow: hidden;
+        flex: 0 0 auto;
+    }
+
+    .profile-photo {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: none;
+    }
+
+    .profile-info strong,
+    .profile-info small {
+        display: block;
+    }
+
+    .profile-info small {
+        color: #666;
+        margin-top: 3px;
+    }
+
+    .profile-menu button {
+        width: 100%;
+        padding: 12px 16px;
+        border: none;
+        border-bottom: 1px solid #eee;
+        background: white;
+        color: #050505;
+        cursor: pointer;
+        text-align: left;
+        font-size: 15px;
+    }
+
+    .profile-menu button:hover {
+        background: #f0f2f5;
+    }
+
+    .profile-upload {
+        display: block;
+        padding: 12px 16px;
+        border-bottom: 1px solid #eee;
+        background: white;
+        color: #050505;
+        cursor: pointer;
+        font-size: 15px;
+    }
+
+    .profile-upload:hover {
+        background: #f0f2f5;
+    }
+
+    .profile-file {
+        display: none;
+    }
+
+    .profile-panel {
+        display: none;
+        padding: 14px 16px;
+        background: #f7f8fa;
+        color: #333;
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .profile-panel.show {
+        display: block;
+    }
+
+    .notification-btn,
+    .message-btn {
+        background: none;
+        border: none;
+        font-size: 18px;
+        cursor: pointer;
+        color: #333;
+        transition: 0.3s;
+        position: relative;
+    }
+
+    .notification-btn:hover,
+    .message-btn:hover {
+        color: #e1306c;
+        transform: scale(1.2);
+    }
+
+    .notification-container,
+    .message-container {
+        position: relative;
+    }
+
+    .notification-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background-color: #e1306c;
+        color: white;
+        border-radius: 50%;
+        width: 18px;
+        height: 18px;
+        font-size: 12px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-weight: bold;
+    }
+
+    .message-badge {
+        position: absolute;
+        top: -8px;
+        right: -12px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        background-color: #e1306c;
+        color: white;
+        border-radius: 999px;
+        font-size: 12px;
+        display: none;
+        justify-content: center;
+        align-items: center;
+        font-weight: bold;
+    }
+
+    .notification-dropdown {
+        position: fixed;
+        right: 24px;
+        bottom: 72px;
+        background: white;
+        border: 1px solid #dddfe2;
+        border-radius: 12px;
+        box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+        width: 360px;
+        height: 430px;
+        overflow-y: auto;
+        display: none;
+        z-index: 2000;
+    }
+
+    .notification-dropdown.show {
+        display: block;
+    }
+
+    .notification-header {
+        position: sticky;
+        top: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px;
+        border-bottom: 1px solid #eee;
+        background: white;
+        z-index: 1;
+    }
+
+    .notification-header h3 {
+        margin: 0;
+        font-size: 20px;
+        color: #050505;
+    }
+
+    .notification-close {
+        width: 34px;
+        height: 34px;
+        border: none;
+        border-radius: 50%;
+        background: #f0f2f5;
+        color: #333;
+        cursor: pointer;
+        font-size: 20px;
+        line-height: 1;
+    }
+
+    .notification-close:hover {
+        background: #e4e6eb;
+    }
+
+    .notification-empty {
+        display: none;
+        padding: 24px 14px;
+        color: #666;
+        text-align: center;
+    }
+
+    .notification-empty.show {
+        display: block;
+    }
+
+    .notification-item {
+        padding: 12px;
+        border-bottom: 1px solid #eee;
+        position: relative;
+    }
+
+    .notification-item:last-child {
+        border-bottom: none;
+    }
+
+    .notification-item strong {
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .notification-item small {
+        color: #666;
+    }
+
+    .notification-delete {
+        margin-top: 8px;
+        padding: 6px 10px;
+        border: none;
+        border-radius: 6px;
+        background-color: #e1306c;
+        color: white;
+        cursor: pointer;
+        font-size: 13px;
+    }
+
+    .notification-delete:hover {
+        background-color: #c4245a;
+    }
+
+    .message-toast {
+        position: fixed;
+        top: 72px;
+        right: 24px;
+        width: 300px;
+        padding: 12px;
+        border: 1px solid #dddfe2;
+        border-radius: 10px;
+        background: white;
+        box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+        display: none;
+        z-index: 2100;
+    }
+
+    .message-toast.show {
+        display: block;
+    }
+
+    .message-toast strong {
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .message-toast p {
+        margin: 0 0 10px;
+        color: #333;
+        font-size: 14px;
+    }
+
+    .toast-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+    }
+
+    .toast-actions button {
+        padding: 7px 10px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .toast-open {
+        background: #1877f2;
+        color: white;
+    }
+
+    .toast-close {
+        background: #f0f2f5;
+        color: #050505;
+    }
+
+    .message-dropdown {
+        position: fixed;
+        right: 24px;
+        bottom: 72px;
+        background: white;
+        border: 1px solid #dddfe2;
+        border-radius: 12px;
+        box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+        width: 620px;
+        height: 430px;
+        overflow: hidden;
+        display: none;
+        z-index: 2000;
+    }
+
+    .message-dropdown.show {
+        display: block;
+    }
+
+    .message-dropdown h3 {
+        margin: 0;
+        padding: 14px 16px;
+        border-bottom: 1px solid #eee;
+        font-size: 20px;
+        color: #050505;
+    }
+
+    .message-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #eee;
+    }
+
+    .message-header h3 {
+        border-bottom: none;
+    }
+
+    .message-close {
+        width: 34px;
+        height: 34px;
+        margin-right: 10px;
+        border: none;
+        border-radius: 50%;
+        background: #f0f2f5;
+        color: #333;
+        cursor: pointer;
+        font-size: 20px;
+        line-height: 1;
+    }
+
+    .message-close:hover {
+        background: #e4e6eb;
+    }
+
+    .messenger-layout {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        height: calc(100% - 54px);
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .message-list {
+        border-right: 1px solid #e4e6eb;
+        overflow-y: auto;
+        background: #fff;
+    }
+
+    .message-item {
+        width: 100%;
+        padding: 10px 12px;
+        border: none;
+        background: white;
+        text-align: left;
+        cursor: pointer;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .message-item:hover,
+    .message-item.active {
+        background: #f0f2f5;
+        border-radius: 8px;
+    }
+
+    .message-item.unread .message-preview strong,
+    .message-item.unread .message-preview span {
+        font-weight: bold;
+        color: #050505;
+    }
+
+    .message-item.unread .message-avatar {
+        box-shadow: 0 0 0 3px rgba(225, 48, 108, 0.2);
+    }
+
+    .receive-alert {
+        display: none;
+        padding: 8px 12px;
+        border-bottom: 1px solid #e4e6eb;
+        background: #e7f3ff;
+        color: #1877f2;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .receive-alert.show {
+        display: block;
+    }
+
+    .message-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: #1877f2;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-weight: bold;
+        flex: 0 0 auto;
+    }
+
+    .message-preview {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .message-preview strong,
+    .messenger-header strong {
+        display: block;
+        margin-bottom: 3px;
+    }
+
+    .message-preview span {
+        display: block;
+        color: #65676b;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 13px;
+    }
+
+    .message-preview small,
+    .chat-message small {
+        color: #65676b;
+        font-size: 12px;
+    }
+
+    .messenger-chat {
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        flex-direction: column;
+        background: white;
+    }
+
+    .messenger-header {
+        padding: 10px 14px;
+        border-bottom: 1px solid #e4e6eb;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .chat-box {
+        padding: 12px 14px;
+        background: white;
+        display: flex;
+        flex: 1;
+        min-height: 0;
+        flex-direction: column;
+    }
+
+    .chat-messages {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        margin-bottom: 10px;
+    }
+
+    .chat-message {
+        max-width: 75%;
+        width: fit-content;
+        margin-bottom: 8px;
+        padding: 9px 12px;
+        border-radius: 18px;
+        background: #e4e6eb;
+        color: #050505;
+        position: relative;
+    }
+
+    .chat-message.user {
+        background: #0084ff;
+        color: white;
+        margin-left: auto;
+    }
+
+    .chat-message.user small {
+        color: rgba(255,255,255,0.8);
+    }
+
+    .chat-form {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .chat-form input[type="text"] {
+        flex: 1;
+        min-width: 0;
+        padding: 10px 12px;
+        border: none;
+        border-radius: 999px;
+        background: #f0f2f5;
+        outline: none;
+    }
+
+    .file-input-hidden {
+        display: none;
+    }
+
+    .attachment-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        background: #f0f2f5;
+        color: #0084ff;
+        font-size: 22px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .attachment-btn:hover {
+        background: #e4e6eb;
+    }
+
+    .chat-form button {
+        min-width: 58px;
+        height: 42px;
+        border: none;
+        border-radius: 999px;
+        background-color: #0084ff;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .chat-form button:hover {
+        background-color: #1877f2;
+    }
+
+    .file-preview {
+        margin-top: 6px;
+    }
+
+    .file-preview img,
+    .file-preview video {
+        max-width: 220px;
+        max-height: 180px;
+        display: block;
+        border-radius: 12px;
+    }
+
+    .file-preview a {
+        color: inherit;
+        font-weight: bold;
+        word-break: break-word;
+    }
+
+    .message-actions {
+        position: absolute;
+        top: -8px;
+        right: -10px;
+    }
+
+    .chat-message.user .message-actions {
+        left: -10px;
+        right: auto;
+    }
+
+    .message-menu-btn {
+        width: 24px;
+        height: 24px;
+        border: none;
+        border-radius: 50%;
+        background: white;
+        color: #333;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+        cursor: pointer;
+        line-height: 1;
+    }
+
+    .message-menu {
+        position: absolute;
+        top: 28px;
+        right: 0;
+        display: none;
+        min-width: 110px;
+        padding: 6px;
+        border-radius: 8px;
+        background: white;
+        box-shadow: 0 8px 18px rgba(0,0,0,0.18);
+        z-index: 1002;
+    }
+
+    .chat-message.user .message-menu {
+        left: 0;
+        right: auto;
+    }
+
+    .message-menu.show {
+        display: block;
+    }
+
+    .message-menu button {
+        width: 100%;
+        padding: 7px 8px;
+        border: none;
+        border-radius: 6px;
+        background: white;
+        color: #050505;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .message-menu button:hover {
+        background: #f0f2f5;
+    }
+
+    .reply-note {
+        display: none;
+        padding: 6px 10px;
+        margin-bottom: 8px;
+        border-left: 3px solid #0084ff;
+        background: #f0f2f5;
+        color: #333;
+        font-size: 13px;
+    }
+
+    .reply-note.show {
+        display: block;
+    }
+
+    .reply-quote {
+        display: block;
+        margin-bottom: 5px;
+        padding-left: 7px;
+        border-left: 3px solid currentColor;
+        opacity: 0.8;
+        font-size: 12px;
+    }
+
+    .forward-panel {
+        display: none;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 8px;
+        margin-bottom: 8px;
+        border-radius: 10px;
+        background: #f0f2f5;
+        font-size: 13px;
+    }
+
+    .forward-panel.show {
+        display: flex;
+    }
+
+    .forward-panel button {
+        padding: 6px 9px;
+        border: none;
+        border-radius: 999px;
+        background: white;
+        color: #050505;
+        cursor: pointer;
+    }
+
+    .forward-panel button:hover {
+        background: #e4e6eb;
+    }
+
+
+    
+    .content{
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 60px 20px 20px; 
+    }
+
+    .content-box{
+        width: 300px;
+        height: 200px;
+        margin: 20px;
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        display: inline-block;
+    }
+
+    .content-box:hover{
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .content-box img{
+        width: 100%;
+        height: 100%;
+        border-radius: 10px;
+    }
+
+    .content-box img:hover{
+        transform: scale(1.05);
+    }
+
+   
+    .nav-bar{
+        position: fixed;
+        bottom: 0;
+        width: 100%;
+        background-color: white;
+        border-top: 1px solid #ddd;
+    }
+
+    .nav{
+        display: flex;
+        justify-content: space-around;
+        padding: 10px 0;
+    }
+
+    .nav a{
+        text-decoration: none;
+        color: #333;
+        font-size: 18px;
+        transition: 0.3s;
+    }
+
+    .nav a:hover{
+        color: #e1306c;
+        transform: scale(1.2);
+    }
+
+    @media (max-width: 600px) {
+        .top-bar input {
+            width: 100%;
+            max-width: none;
+        }
+
+        .profile-dropdown {
+            right: 8px;
+            width: min(92vw, 260px);
+        }
+
+        .content {
+            padding: 80px 10px 90px;
+        }
+
+        .content-box {
+            width: 100%;
+            max-width: 360px;
+            margin: 10px 0;
+        }
+
+        .nav {
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .nav a {
+            font-size: 14px;
+            padding: 8px 6px;
+        }
+
+        .notification-dropdown {
+            left: 50%;
+            right: auto;
+            bottom: 92px;
+            transform: translateX(-50%);
+            width: min(94vw, 360px);
+            height: 430px;
+        }
+
+        .message-dropdown {
+            left: 50%;
+            right: auto;
+            bottom: 92px;
+            transform: translateX(-50%);
+            width: min(94vw, 620px);
+            height: 430px;
+        }
+
+        .messenger-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .message-list {
+            max-height: 170px;
+            border-right: none;
+            border-bottom: 1px solid #e4e6eb;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<!-- Top search bar -->
+<div class="top-bar">
+    <div class="search-container">
+        <input type="text" id="search" placeholder="🍳 Search...">
+    </div>
+    <div class="profile-container">
+        <button class="profile-btn" id="profileBtn" type="button" aria-label="Open profile">
+            <span class="profile-initials">HP</span>
+            <img class="profile-photo" alt="Profile photo">
+        </button>
+        <div class="profile-dropdown" id="profileDropdown">
+            <div class="profile-info">
+                <span class="profile-avatar">
+                    <span class="profile-initials">HP</span>
+                    <img class="profile-photo" alt="Profile photo">
+                </span>
+                <div>
+                    <strong>Herve Phoenix</strong>
+                    <small>Student account</small>
+                    <small>herve@example.com</small>
+                </div>
+            </div>
+            <div class="profile-menu">
+                <label class="profile-upload" for="profilePhotoInput">Upload photo</label>
+                <input class="profile-file" id="profilePhotoInput" type="file" accept="image/*">
+                <button type="button" data-panel="settings">Settings</button>
+                <button type="button" data-panel="about">About</button>
+                <button type="button" id="signOutBtn">Sign out</button>
+            </div>
+            <div class="profile-panel" id="settingsPanel">
+                Settings: update your account, privacy, and notification preferences.
+            </div>
+            <div class="profile-panel" id="aboutPanel">
+                About: this profile belongs to the current user of this application.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Content Section -->
+<section class="content" id="list">
+    
+    <div class="content-box" data-caption="breakfast smoothie bowl">
+        <img src="Img/download (3).jpg" alt="Smoothie bowl"> 
+    </div>
+    <div class="content-box" data-caption="coffee and pastries">
+         <img src="Img/download (2).jpg" alt="Coffee and pastries">
+    </div>
+    <div class="content-box" data-caption="fresh salad plate">
+         <img src="Img/download (1).jpg" alt="Fresh salad plate">
+    </div>
+</section>
+
+<!-- Navigation Bar -->
+<section class="nav-bar">
+     <div class="nav">
+         <a href="Herve.html">🏠<i>Home</i></a>
+         <a href="search.html">🍳<i>Search</i></a>
+         <div class="message-container">
+             <button class="message-btn" id="messageBtn">💬 <i>Messeges</i><span class="message-badge" id="messageBadge">0</span></button>
+             <div class="message-dropdown" id="messageDropdown">
+                 <div class="message-header">
+                     <h3>All messages</h3>
+                     <button class="message-close" id="messageClose" type="button" aria-label="Close messages">×</button>
+                 </div>
+                 <div class="receive-alert" id="receiveAlert"></div>
+                 <div class="messenger-layout">
+                     <div class="message-list">
+                         <button class="message-item active" type="button" data-sender="School Office" data-initial="S" data-text="Please remember to submit your application documents." data-time="Just now">
+                             <span class="message-avatar">S</span>
+                             <span class="message-preview">
+                                 <strong>School Office</strong>
+                                 <span>Please remember to submit your application documents.</span>
+                                 <small>Just now</small>
+                             </span>
+                         </button>
+                         <button class="message-item" type="button" data-sender="Herve" data-initial="H" data-text="I checked the school list. Let me know which one you like." data-time="8 minutes ago">
+                             <span class="message-avatar">H</span>
+                             <span class="message-preview">
+                                 <strong>Herve</strong>
+                                 <span>I checked the school list. Let me know which one you like.</span>
+                                 <small>8 minutes ago</small>
+                             </span>
+                         </button>
+                         <button class="message-item" type="button" data-sender="Support" data-initial="A" data-text="Your profile was updated successfully." data-time="1 hour ago">
+                             <span class="message-avatar">A</span>
+                             <span class="message-preview">
+                                 <strong>Support</strong>
+                                 <span>Your profile was updated successfully.</span>
+                                 <small>1 hour ago</small>
+                             </span>
+                         </button>
+                     </div>
+                     <div class="messenger-chat">
+                         <div class="messenger-header">
+                             <span class="message-avatar" id="chatAvatar">S</span>
+                             <div>
+                                 <strong id="chatSender">School Office</strong>
+                                 <small>Active now</small>
+                             </div>
+                         </div>
+                         <div class="chat-box">
+                             <div class="chat-messages" id="chatMessages">
+                                 <div class="chat-message">
+                                     <span>Please remember to submit your application documents.</span>
+                                     <small>Just now</small>
+                                 </div>
+                             </div>
+                             <div class="forward-panel" id="forwardPanel"></div>
+                             <div class="reply-note" id="replyNote"></div>
+                             <form class="chat-form" id="chatForm">
+                                 <label for="chatFileInput" class="attachment-btn" title="Send photo, video, or file">+</label>
+                                 <input type="file" id="chatFileInput" class="file-input-hidden" accept="image/*,video/*,.pdf,.doc,.docx,.txt">
+                                 <input type="text" id="chatInput" placeholder="Message..." autocomplete="off">
+                                 <button type="submit">Send</button>
+                             </form>
+                         </div>
+                     </div>
+                 </div>
+             </div>
+         </div>
+         <div class="notification-container">
+             <button class="notification-btn" id="notificationBtn">🔔 Notification<span class="notification-badge" id="notificationBadge">3</span></button>
+             <div class="notification-dropdown" id="notificationDropdown">
+                 <div class="notification-header">
+                     <h3>Notifications</h3>
+                     <button class="notification-close" id="notificationClose" type="button" aria-label="Close notifications">×</button>
+                 </div>
+                 <p class="notification-empty" id="notificationEmpty">No notifications present.</p>
+                 <div class="notification-item">
+                     <strong>Welcome!</strong>
+                     <p>You have new updates.</p>
+                     <small>Just now</small>
+                     <button class="notification-delete" type="button">Delete</button>
+                 </div>
+                 <div class="notification-item">
+                     <strong>Recipe shared</strong>
+                     <p>Your smoothie bowl recipe was liked.</p>
+                     <small>5 minutes ago</small>
+                     <button class="notification-delete" type="button">Delete</button>
+                 </div>
+                 <div class="notification-item">
+                     <strong>New follower</strong>
+                     <p>You have a new follower.</p>
+                     <small>1 hour ago</small>
+                     <button class="notification-delete" type="button">Delete</button>
+                 </div>
+             </div>
+         </div>
+         <a href="schools.html">🎓<i>Schools</i></a>
+     </div>
+</section>
+
+<div class="message-toast" id="messageToast">
+    <strong id="toastTitle">New message</strong>
+    <p id="toastText">You received a message.</p>
+    <div class="toast-actions">
+        <button class="toast-close" id="toastClose" type="button">Close</button>
+        <button class="toast-open" id="toastOpen" type="button">Open</button>
+    </div>
+</div>
+
+<script>
+    const searchField = document.getElementById('search');
+    const contentBoxes = document.querySelectorAll('.content-box');
+    const profileBtn = document.getElementById('profileBtn');
+    const profileDropdown = document.getElementById('profileDropdown');
+    const profilePanels = document.querySelectorAll('.profile-panel');
+    const signOutBtn = document.getElementById('signOutBtn');
+    const profilePhotoInput = document.getElementById('profilePhotoInput');
+    const profilePhotos = document.querySelectorAll('.profile-photo');
+    const profileInitials = document.querySelectorAll('.profile-initials');
+
+    function filterContent() {
+        const query = searchField.value.trim().toLowerCase();
+        contentBoxes.forEach(box => {
+            const image = box.querySelector('img');
+            const altText = image ? image.alt.toLowerCase() : '';
+            const caption = box.dataset.caption ? box.dataset.caption.toLowerCase() : '';
+            const value = `${altText} ${caption}`;
+            box.style.display = query === '' || value.includes(query) ? 'inline-block' : 'none';
+        });
+    }
+
+    function updateResponsiveHint(event) {
+        const isMobile = event.matches;
+        searchField.placeholder = isMobile ? 'Tap to search...' : '🍳 Search...';
+    }
+
+    const mediaQuery = window.matchMedia('(max-width: 600px)');
+    updateResponsiveHint(mediaQuery);
+    mediaQuery.addEventListener('change', updateResponsiveHint);
+    searchField.addEventListener('input', filterContent);
+
+    function applyProfilePhoto(photo) {
+        profilePhotos.forEach(image => {
+            image.src = photo || '';
+            image.style.display = photo ? 'block' : 'none';
+        });
+
+        profileInitials.forEach(initials => {
+            initials.style.display = photo ? 'none' : 'inline';
+        });
+    }
+
+    applyProfilePhoto(localStorage.getItem('profilePhoto'));
+
+    profilePhotoInput.addEventListener('change', () => {
+        const file = profilePhotoInput.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+            localStorage.setItem('profilePhoto', reader.result);
+            applyProfilePhoto(reader.result);
+        };
+        reader.readAsDataURL(file);
+    });
+
+    profileBtn.addEventListener('click', () => {
+        profileDropdown.classList.toggle('show');
+    });
+
+    profileDropdown.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const panelButton = event.target.closest('[data-panel]');
+        if (!panelButton) return;
+
+        profilePanels.forEach(panel => panel.classList.remove('show'));
+        document.getElementById(`${panelButton.dataset.panel}Panel`).classList.add('show');
+    });
+
+    signOutBtn.addEventListener('click', () => {
+        profilePanels.forEach(panel => panel.classList.remove('show'));
+        alert('You have signed out.');
+        profileDropdown.classList.remove('show');
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!profileBtn.contains(event.target) && !profileDropdown.contains(event.target)) {
+            profileDropdown.classList.remove('show');
+        }
+    });
+
+    // Notification dropdown toggle
+    const notificationBtn = document.getElementById('notificationBtn');
+    const notificationDropdown = document.getElementById('notificationDropdown');
+    const notificationBadge = document.getElementById('notificationBadge');
+    const notificationClose = document.getElementById('notificationClose');
+    const notificationEmpty = document.getElementById('notificationEmpty');
+    const notificationContainer = document.querySelector('.notification-container');
+    const messageBtn = document.getElementById('messageBtn');
+    const messageDropdown = document.getElementById('messageDropdown');
+    const messageClose = document.getElementById('messageClose');
+    const messageBadge = document.getElementById('messageBadge');
+    const receiveAlert = document.getElementById('receiveAlert');
+    const messageToast = document.getElementById('messageToast');
+    const toastTitle = document.getElementById('toastTitle');
+    const toastText = document.getElementById('toastText');
+    const toastClose = document.getElementById('toastClose');
+    const toastOpen = document.getElementById('toastOpen');
+    const messageContainer = document.querySelector('.message-container');
+    const messageItems = document.querySelectorAll('.message-item');
+    const chatMessages = document.getElementById('chatMessages');
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+    const chatFileInput = document.getElementById('chatFileInput');
+    const chatSender = document.getElementById('chatSender');
+    const chatAvatar = document.getElementById('chatAvatar');
+    const replyNote = document.getElementById('replyNote');
+    const forwardPanel = document.getElementById('forwardPanel');
+    let replyTarget = '';
+    let forwardTarget = '';
+    let forwardMessageData = null;
+    let toastSender = '';
+    let unreadCount = 0;
+    let activeConversation = document.querySelector('.message-item.active').dataset.sender;
+    const conversations = {};
+
+    messageItems.forEach(item => {
+        conversations[item.dataset.sender] = [{
+            text: item.dataset.text,
+            time: item.dataset.time,
+            type: ''
+        }];
+    });
+
+    // Function to update notification badge
+    function updateNotificationBadge() {
+        const notificationItems = notificationDropdown.querySelectorAll('.notification-item');
+        const count = notificationItems.length;
+        notificationBadge.textContent = count;
+        notificationBadge.style.display = count > 0 ? 'flex' : 'none';
+        notificationEmpty.classList.toggle('show', count === 0);
+    }
+
+    function addNotification(title, body, time) {
+        const notification = document.createElement('div');
+        notification.className = 'notification-item';
+
+        const notificationTitle = document.createElement('strong');
+        notificationTitle.textContent = title;
+
+        const notificationBody = document.createElement('p');
+        notificationBody.textContent = body;
+
+        const notificationTime = document.createElement('small');
+        notificationTime.textContent = time;
+
+        const deleteButton = document.createElement('button');
+        deleteButton.className = 'notification-delete';
+        deleteButton.type = 'button';
+        deleteButton.textContent = 'Delete';
+
+        notification.appendChild(notificationTitle);
+        notification.appendChild(notificationBody);
+        notification.appendChild(notificationTime);
+        notification.appendChild(deleteButton);
+        notificationDropdown.prepend(notification);
+        updateNotificationBadge();
+    }
+
+    // Initialize badge
+    updateNotificationBadge();
+
+    notificationBtn.addEventListener('click', () => {
+        notificationDropdown.classList.add('show');
+        // Mark as read when opened (optional)
+        // updateNotificationBadge(); // Uncomment if you want to hide badge after viewing
+    });
+
+    notificationClose.addEventListener('click', () => {
+        notificationDropdown.classList.remove('show');
+    });
+
+    notificationDropdown.addEventListener('click', (event) => {
+        event.stopPropagation();
+    });
+
+    messageBtn.addEventListener('click', () => {
+        messageDropdown.classList.add('show');
+        unreadCount = 0;
+        updateMessageBadge();
+        receiveAlert.classList.remove('show');
+    });
+
+    messageClose.addEventListener('click', () => {
+        messageDropdown.classList.remove('show');
+    });
+
+    messageDropdown.addEventListener('click', (event) => {
+        event.stopPropagation();
+    });
+
+    function getMessageText(message) {
+        const text = message.querySelector('.message-body');
+        const file = message.querySelector('.file-name');
+        return text ? text.textContent : file ? file.textContent : 'file';
+    }
+
+    function getStoredMessageText(message) {
+        if (!message) return 'No messages';
+        if (message.deleted) return 'You deleted this message';
+        if (message.file) return message.file.name;
+        return message.text;
+    }
+
+    function updateConversationPreview(sender) {
+        const item = Array.from(messageItems).find(messageItem => messageItem.dataset.sender === sender);
+        const lastMessage = conversations[sender][conversations[sender].length - 1];
+        if (!item) return;
+
+        item.querySelector('.message-preview span').textContent = getStoredMessageText(lastMessage);
+        item.querySelector('.message-preview small').textContent = lastMessage ? lastMessage.time : '';
+    }
+
+    function updateMessageBadge() {
+        messageBadge.textContent = unreadCount;
+        messageBadge.style.display = unreadCount > 0 ? 'flex' : 'none';
+    }
+
+    function showReceiveAlert(sender) {
+        receiveAlert.textContent = `New message from ${sender}`;
+        receiveAlert.classList.add('show');
+    }
+
+    function showMessageToast(sender, text) {
+        toastSender = sender;
+        toastTitle.textContent = `New message from ${sender}`;
+        toastText.textContent = text;
+        messageToast.classList.add('show');
+    }
+
+    function receiveMessage(sender, text) {
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        conversations[sender].push({
+            text,
+            type: '',
+            time
+        });
+
+        addNotification('New message', `You received a message from ${sender}.`, time);
+        showMessageToast(sender, text);
+
+        updateConversationPreview(sender);
+
+        const item = Array.from(messageItems).find(messageItem => messageItem.dataset.sender === sender);
+        if (item) item.classList.add('unread');
+
+        if (messageDropdown.classList.contains('show') && sender === activeConversation) {
+            renderConversation();
+            showReceiveAlert(sender);
+        } else {
+            unreadCount++;
+            updateMessageBadge();
+            showReceiveAlert(sender);
+        }
+    }
+
+    function addMessageMenu(message, index) {
+        const actions = document.createElement('div');
+        actions.className = 'message-actions';
+
+        const menuButton = document.createElement('button');
+        menuButton.className = 'message-menu-btn';
+        menuButton.type = 'button';
+        menuButton.textContent = '...';
+        menuButton.dataset.index = index;
+
+        const menu = document.createElement('div');
+        menu.className = 'message-menu';
+
+        ['Forward', 'Delete', 'Reply'].forEach(action => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = action;
+            button.dataset.action = action.toLowerCase();
+            menu.appendChild(button);
+        });
+
+        actions.appendChild(menuButton);
+        actions.appendChild(menu);
+        message.appendChild(actions);
+    }
+
+    function createChatMessage(data, index) {
+        const message = document.createElement('div');
+        message.className = `chat-message ${data.type || ''}`;
+
+        if (data.reply) {
+            const reply = document.createElement('span');
+            reply.className = 'reply-quote';
+            reply.textContent = data.reply;
+            message.appendChild(reply);
+        }
+
+        if (data.deleted) {
+            const body = document.createElement('span');
+            body.className = 'message-body';
+            body.textContent = 'You deleted this message';
+            message.appendChild(body);
+        } else if (data.file) {
+            if (data.text) {
+                const label = document.createElement('span');
+                label.className = 'message-body';
+                label.textContent = data.text;
+                message.appendChild(label);
+            }
+
+            const fileName = document.createElement('span');
+            fileName.className = 'file-name';
+            fileName.textContent = data.file.name;
+            message.appendChild(fileName);
+
+            const preview = document.createElement('div');
+            preview.className = 'file-preview';
+
+            if (data.file.kind === 'image') {
+                const image = document.createElement('img');
+                image.src = data.file.url;
+                image.alt = data.file.name;
+                preview.appendChild(image);
+            } else if (data.file.kind === 'video') {
+                const video = document.createElement('video');
+                video.src = data.file.url;
+                video.controls = true;
+                video.playsInline = true;
+                video.preload = 'metadata';
+                preview.appendChild(video);
+            } else {
+                const link = document.createElement('a');
+                link.href = data.file.url;
+                link.download = data.file.name;
+                link.textContent = `Open ${data.file.name}`;
+                preview.appendChild(link);
+            }
+
+            message.appendChild(preview);
+        } else {
+            const body = document.createElement('span');
+            body.className = 'message-body';
+            body.textContent = data.text;
+            message.appendChild(body);
+        }
+
+        const time = document.createElement('small');
+        time.textContent = data.time;
+
+        message.appendChild(time);
+        addMessageMenu(message, index);
+        return message;
+    }
+
+    function createFileData(file) {
+        const fileUrl = URL.createObjectURL(file);
+        let kind = 'file';
+
+        if (file.type.startsWith('image/')) {
+            kind = 'image';
+        } else if (file.type.startsWith('video/')) {
+            kind = 'video';
+        }
+
+        return {
+            type: 'user',
+            reply: replyTarget,
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            file: {
+                kind,
+                name: file.name,
+                url: fileUrl
+            }
+        };
+    }
+
+    function clearReply() {
+        replyTarget = '';
+        replyNote.textContent = '';
+        replyNote.classList.remove('show');
+    }
+
+    function hideForwardPanel() {
+        forwardTarget = '';
+        forwardMessageData = null;
+        forwardPanel.innerHTML = '';
+        forwardPanel.classList.remove('show');
+    }
+
+    function copyMessageForForward(message) {
+        const copy = {
+            type: 'user',
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+
+        if (message.file) {
+            copy.text = `Forwarded: ${message.file.name}`;
+            copy.file = {
+                kind: message.file.kind,
+                name: message.file.name,
+                url: message.file.url
+            };
+        } else {
+            copy.text = `Forwarded: ${message.text}`;
+        }
+
+        return copy;
+    }
+
+    function renderConversation(keepPosition) {
+        const oldPosition = chatMessages.scrollTop;
+        chatMessages.innerHTML = '';
+        conversations[activeConversation].forEach((message, index) => {
+            chatMessages.appendChild(createChatMessage(message, index));
+        });
+
+        chatMessages.scrollTop = keepPosition ? oldPosition : chatMessages.scrollHeight;
+    }
+
+    function showMessage(item) {
+        messageItems.forEach(messageItem => messageItem.classList.remove('active'));
+        item.classList.add('active');
+        item.classList.remove('unread');
+        activeConversation = item.dataset.sender;
+        chatSender.textContent = item.dataset.sender;
+        chatAvatar.textContent = item.dataset.initial;
+        clearReply();
+        hideForwardPanel();
+
+        renderConversation();
+        chatInput.focus();
+    }
+
+    messageItems.forEach(item => {
+        item.addEventListener('click', () => showMessage(item));
+    });
+
+    chatForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const text = chatInput.value.trim();
+        const file = chatFileInput.files[0];
+        const receivingPerson = activeConversation;
+        if (!text && !file) return;
+
+        if (text) {
+            conversations[activeConversation].push({
+                text,
+                type: 'user',
+                reply: replyTarget,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+            updateConversationPreview(activeConversation);
+        }
+
+        if (file) {
+            conversations[activeConversation].push(createFileData(file));
+            chatFileInput.value = '';
+            updateConversationPreview(activeConversation);
+        }
+
+        chatInput.value = '';
+        clearReply();
+        renderConversation();
+
+        setTimeout(() => {
+            const replyText = file ? `I received your file: ${file.name}` : `I received your message: ${text}`;
+            receiveMessage(receivingPerson, replyText);
+        }, 700);
+    });
+
+    chatFileInput.addEventListener('change', () => {
+        if (chatFileInput.files.length > 0) {
+            chatForm.requestSubmit();
+        }
+    });
+
+    renderConversation();
+
+    chatMessages.addEventListener('click', (event) => {
+        const menuButton = event.target.closest('.message-menu-btn');
+        const menuAction = event.target.closest('.message-menu button');
+
+        if (menuButton) {
+            const menu = menuButton.nextElementSibling;
+            chatMessages.querySelectorAll('.message-menu.show').forEach(openMenu => {
+                if (openMenu !== menu) openMenu.classList.remove('show');
+            });
+            menu.classList.toggle('show');
+            return;
+        }
+
+        if (menuAction) {
+            const message = menuAction.closest('.chat-message');
+            const action = menuAction.dataset.action;
+
+            if (action === 'delete') {
+                const messageIndex = Number(message.querySelector('.message-menu-btn').dataset.index);
+                conversations[activeConversation][messageIndex] = {
+                    text: 'You deleted this message',
+                    deleted: true,
+                    type: conversations[activeConversation][messageIndex].type,
+                    time: conversations[activeConversation][messageIndex].time
+                };
+                updateConversationPreview(activeConversation);
+                renderConversation(true);
+            }
+
+            if (action === 'reply') {
+                replyTarget = getMessageText(message);
+                replyNote.textContent = `Replying to ${chatSender.textContent}: ${replyTarget}`;
+                replyNote.classList.add('show');
+                hideForwardPanel();
+                chatInput.focus();
+            }
+
+            if (action === 'forward') {
+                const messageIndex = Number(message.querySelector('.message-menu-btn').dataset.index);
+                forwardMessageData = conversations[activeConversation][messageIndex];
+                forwardTarget = getStoredMessageText(forwardMessageData);
+                forwardPanel.innerHTML = '<span>Forward to:</span>';
+                messageItems.forEach(item => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.textContent = item.dataset.sender;
+                    button.dataset.sender = item.dataset.sender;
+                    forwardPanel.appendChild(button);
+                });
+                forwardPanel.classList.add('show');
+            }
+
+            menuAction.closest('.message-menu').classList.remove('show');
+        }
+    });
+
+    forwardPanel.addEventListener('click', (event) => {
+        const button = event.target.closest('button');
+        if (!button) return;
+
+        const sender = button.dataset.sender;
+        conversations[sender].push(copyMessageForForward(forwardMessageData));
+        updateConversationPreview(sender);
+
+        if (sender === activeConversation) {
+            renderConversation();
+        }
+
+        hideForwardPanel();
+    });
+
+    toastClose.addEventListener('click', () => {
+        messageToast.classList.remove('show');
+    });
+
+    toastOpen.addEventListener('click', () => {
+        const item = Array.from(messageItems).find(messageItem => messageItem.dataset.sender === toastSender);
+        messageDropdown.classList.add('show');
+        messageToast.classList.remove('show');
+        if (item) showMessage(item);
+        unreadCount = 0;
+        updateMessageBadge();
+    });
+
+    notificationDropdown.addEventListener('click', (event) => {
+        if (event.target.classList.contains('notification-delete')) {
+            event.target.closest('.notification-item').remove();
+            updateNotificationBadge();
+        }
+    });
+
+</script>
+
+</body>
+</html>
